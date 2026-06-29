@@ -14,8 +14,8 @@ Frontend: HTML + CSS + vanilla JavaScript. Backend: Python + Flask.
 ## 2. Configure credentials
 `env.config` already exists in the project root and is read by the backend:
 ```
-app_id=WLPDG2XSRK-100
-secret_id=CV8V576OIN
+app_id=XXXXXXXXXXXX
+secret_id=XXXXXXXXXX
 redirect_url=http://127.0.0.1:5000/auth
 ```
 Replace with your own Fyers app credentials if needed.
