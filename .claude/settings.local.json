@@ -1,0 +1,34 @@
+{
+  "permissions": {
+    "allow": [
+      "WebSearch",
+      "Bash(where python *)",
+      "Bash(python -m pip --version)",
+      "Bash(python -m venv venv)",
+      "Bash(./venv/Scripts/python.exe -m pip install --upgrade pip)",
+      "Bash(./venv/Scripts/python.exe -m pip install flask fyers-apiv3 requests)",
+      "Bash(./venv/Scripts/python.exe -c \"from fyers_apiv3 import fyersModel; print\\('fyers_apiv3 OK'\\); import flask; print\\('flask', flask.__version__\\)\")",
+      "Bash(./venv/Scripts/python.exe -c ' *)",
+      "Bash(rm -f portfolio.json watchlist.json)",
+      "Bash(netstat -ano)",
+      "Bash(xargs ls)",
+      "Bash(curl -s \"http://127.0.0.1:5000/api/status\")",
+      "Bash(curl -s \"http://127.0.0.1:5000/api/quotes?symbols=SBIN,RELIANCE\")",
+      "Bash(curl -s -X POST \"http://127.0.0.1:5000/api/watchlist\" -H \"Content-Type: application/json\" -d '{\"symbol\":\"SBIN\"}')",
+      "Bash(curl -s -X POST \"http://127.0.0.1:5000/api/trade\" -H \"Content-Type: application/json\" -d '{\"symbol\":\"SBIN\",\"action\":\"buy\",\"qty\":5}')",
+      "Bash(curl -s \"http://127.0.0.1:5000/api/portfolio\")",
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\\\\n\" http://127.0.0.1:5000/api/status)",
+      "Bash(curl -s -X POST http://127.0.0.1:5000/api/funds -H \"Content-Type: application/json\" -d '{\"amount\":500000}')",
+      "Bash(curl -s http://127.0.0.1:5000/api/portfolio)",
+      "Bash(./venv/Scripts/python.exe app.py)",
+      "Bash(curl -s -N --max-time 6 http://127.0.0.1:5000/api/stream)",
+      "Bash(ls -la fyersDataSocket.log)",
+      "Bash(tail -15 fyersDataSocket.log)",
+      "Bash(node --check static/js/app.js)",
+      "Bash(cp /tmp/test_trade.py ./test_trade.py)",
+      "Bash(PYTHONIOENCODING=utf-8 venv/Scripts/python.exe test_trade.py)",
+      "Bash(rm -f test_trade.py)",
+      "Bash(sed -i 's/expected = 990000 - 6.0/expected = 997500 - 6.0/; s/abs\\(p\\\\[\"cash\"\\\\]-989800\\)<1e-2/abs\\(p[\"cash\"]-989800\\)<1e-2  # 1e6-2000+5000-3200/' /tmp/test_trade.py)"
+    ]
+  }
+}

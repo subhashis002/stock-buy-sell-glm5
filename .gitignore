@@ -1,0 +1,9 @@
+venv/
+__pycache__/
+*.pyc
+
+# Local state / secrets
+env.config
+fyers_session.json
+portfolio.json
+watchlist.json

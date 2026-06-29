@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Stock Buy/Sell Simulator</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=3" />
+</head>
+<body>
+  <!-- ===================== Top bar ===================== -->
+  <header class="topbar">
+    <div class="brand">📈 Stock Buy/Sell Simulator
+      <span id="live-dot" class="live-dot off" title="Real-time data stream">●</span>
+    </div>
+    <div class="topbar-right">
+      <div class="cash-pill">
+        <span class="label">Virtual Cash</span>
+        <span id="cash" class="value">—</span>
+      </div>
+      <button id="add-funds-btn" class="btn btn-ghost small" title="Add virtual money">+ Funds</button>
+      <div class="cash-pill">
+        <span class="label">Invested</span>
+        <span id="invested" class="value">—</span>
+      </div>
+      <div class="cash-pill">
+        <span class="label">P&amp;L</span>
+        <span id="pnl" class="value">—</span>
+      </div>
+      <span id="user-name" class="user-name"></span>
+      <button id="reset-btn" class="btn btn-ghost" title="Reset portfolio to ₹10,00,000">Reset</button>
+      <button id="login-btn" class="btn btn-primary">Login to Fyers</button>
+      <button id="logout-btn" class="btn btn-ghost hidden">Logout</button>
+    </div>
+  </header>
+
+  <!-- ===================== Not authenticated banner ===================== -->
+  <div id="auth-banner" class="banner hidden">
+    You are not connected to Fyers. Click <b>Login to Fyers</b> to fetch
+    live market data. (Buy/Sell is simulated and uses live prices.)
+  </div>
+
+  <main class="layout">
+    <!-- ===================== Left pane: search + watchlist ===================== -->
+    <aside class="pane left-pane">
+      <h3 class="pane-title">Watchlist</h3>
+      <div class="search-wrap">
+        <input id="search-input" type="text" placeholder="Search NSE stock…"
+               autocomplete="off" />
+        <div id="search-results" class="search-results hidden"></div>
+      </div>
+      <ul id="watchlist" class="watchlist"></ul>
+      <p id="watchlist-empty" class="empty-hint">
+        Search a stock above and click <b>+</b> to add it.
+      </p>
+    </aside>
+
+    <!-- ===================== Center: selected stock + trade ===================== -->
+    <section class="pane center-pane">
+      <div id="no-selection" class="empty-hint big">
+        Select a stock from the watchlist to view live quotes and trade.
+      </div>
+
+      <div id="stock-detail" class="hidden">
+        <div class="stock-head">
+          <div>
+            <h2 id="sel-symbol">—</h2>
+            <span id="sel-desc" class="muted"></span>
+          </div>
+          <div class="price-block">
+            <span id="sel-ltp" class="ltp">—</span>
+            <span id="sel-change" class="change"></span>
+          </div>
+        </div>
+
+        <div class="ohlc-grid">
+          <div><span class="muted">Open</span><b id="sel-open">—</b></div>
+          <div><span class="muted">High</span><b id="sel-high">—</b></div>
+          <div><span class="muted">Low</span><b id="sel-low">—</b></div>
+          <div><span class="muted">Prev Close</span><b id="sel-pc">—</b></div>
+          <div><span class="muted">Volume</span><b id="sel-vol">—</b></div>
+          <div><span class="muted">Bid / Ask</span><b id="sel-ba">—</b></div>
+        </div>
+
+        <!-- Trade panel -->
+        <div class="trade-panel">
+          <h3 class="pane-title">Place Order (Simulated)</h3>
+          <div class="trade-row">
+            <label>Product</label>
+            <div id="product-group" class="product-group">
+              <button type="button" class="prod-btn active" data-product="CNC">CNC</button>
+              <button type="button" class="prod-btn" data-product="Intraday">Intraday · 5X</button>
+              <button type="button" class="prod-btn" data-product="MTF">MTF · 4X</button>
+            </div>
+          </div>
+          <div class="trade-row">
+            <label>Qty</label>
+            <input id="qty-input" type="number" min="1" value="1" />
+          </div>
+          <div class="trade-row">
+            <label>Est. Price (LTP)</label>
+            <input id="price-input" type="number" step="0.05" />
+          </div>
+          <div class="trade-row">
+            <label>Order Value</label>
+            <span id="order-value" class="muted">—</span>
+          </div>
+          <div class="trade-row">
+            <label>Margin Needed</label>
+            <span id="margin-needed" class="muted">—</span>
+          </div>
+          <div class="trade-buttons">
+            <button id="buy-btn" class="btn btn-buy">BUY</button>
+            <button id="sell-btn" class="btn btn-sell">SELL</button>
+          </div>
+          <p id="product-hint" class="product-hint"></p>
+          <p id="trade-msg" class="trade-msg"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== Right pane: holdings ===================== -->
+    <aside class="pane right-pane">
+      <div class="pane-head-row">
+        <h3 class="pane-title">Holdings</h3>
+        <button id="refresh-btn" class="btn btn-ghost small">↻</button>
+      </div>
+      <table class="holdings-table">
+        <thead>
+          <tr><th>Symbol</th><th>Prod</th><th>Qty</th><th>Avg</th><th>LTP</th><th>P&amp;L</th><th></th></tr>
+        </thead>
+        <tbody id="holdings-body"></tbody>
+      </table>
+      <p id="holdings-empty" class="empty-hint">No holdings yet.</p>
+
+      <h3 class="pane-title" style="margin-top:18px;">Trade History</h3>
+      <div id="trade-history" class="trade-history"></div>
+    </aside>
+  </main>
+
+  <script src="{{ url_for('static', filename='js/app.js') }}?v=3"></script>
+</body>
+</html>
