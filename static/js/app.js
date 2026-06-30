@@ -11,6 +11,7 @@ const state = {
   searchTimer: null,
   es: null,             // EventSource for real-time stream
   product: "CNC",       // active order product: CNC | Intraday | MTF
+  segment: "equity",    // active search segment: equity | futures | options
 };
 
 // Leverage per product (must match backend LEVERAGE).
@@ -58,17 +59,31 @@ $("search-input").addEventListener("input", (e) => {
   state.searchTimer = setTimeout(() => doSearch(q), 200);
 });
 
+$("segment-select").addEventListener("change", (e) => {
+  state.segment = e.target.value;
+  const q = $("search-input").value.trim();
+  $("search-results").classList.add("hidden");
+  if (q) doSearch(q);
+});
+
 async function doSearch(q) {
-  const r = await fetch("/api/search?q=" + encodeURIComponent(q));
+  const r = await fetch("/api/search?q=" + encodeURIComponent(q)
+                        + "&segment=" + state.segment);
   const d = await r.json();
   const box = $("search-results");
   box.innerHTML = "";
-  if (!d.results.length) { box.classList.add("hidden"); return; }
-  d.results.forEach((sym) => {
+  const results = d.results || [];
+  if (!results.length) {
+    box.innerHTML = `<div class="res-hint">${d.loading ? "Loading symbol list…"
+                                                        : "No matches"}</div>`;
+    box.classList.remove("hidden");
+    return;
+  }
+  results.forEach((sym) => {
     const div = document.createElement("div");
     div.className = "res-item";
     const inList = state.watchlist.includes(sym);
-    div.innerHTML = `<span>${sym}${isIndex(sym) ? ' <span class="idx-badge">IDX</span>' : ""}</span>
+    div.innerHTML = `<span class="res-sym" title="${sym}">${sym}${symBadge(sym)}</span>
                      <span class="add-tag" title="Add to watchlist">${inList ? "✓" : "+"}</span>`;
     div.addEventListener("click", () => {
       if (!inList) addToWatchlist(sym);
@@ -86,6 +101,17 @@ document.addEventListener("click", (e) => {
 
 function isIndex(sym) {
   return ["NIFTY", "BANKNIFTY", "FINNIFTY", "MIDCPNIFTY", "NIFTYNXT50"].includes(sym);
+}
+
+// Segment/contract badge for a symbol (index / FUT / OPT). F&O symbols carry
+// the full "NSE:" prefix; equity shorts get no badge.
+function symBadge(sym) {
+  if (isIndex(sym)) return ' <span class="idx-badge">IDX</span>';
+  if (sym.startsWith("NSE:")) {
+    if (sym.endsWith("FUT")) return ' <span class="seg-badge fut">FUT</span>';
+    if (sym.endsWith("CE") || sym.endsWith("PE")) return ' <span class="seg-badge opt">OPT</span>';
+  }
+  return "";
 }
 
 // ---------------------------------------------------------------- watchlist
@@ -134,7 +160,7 @@ function renderWatchlist() {
     const chg = q ? `${q.chp >= 0 ? "+" : ""}${fmt(q.chp, 2)}%` : "";
     const chgCls = q ? (q.chp >= 0 ? "pos" : "neg") : "";
     li.innerHTML = `
-      <span class="wl-sym">${sym}${isIndex(sym) ? ' <span class="idx-badge">IDX</span>' : ""}</span>
+      <span class="wl-sym" title="${sym}">${sym}${symBadge(sym)}</span>
       <span class="wl-price">${price}</span>
       <span class="wl-chg ${chgCls}">${chg}</span>
       <span class="wl-remove" title="Remove">×</span>`;

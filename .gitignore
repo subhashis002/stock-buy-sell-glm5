@@ -7,3 +7,9 @@ env.config
 fyers_session.json
 portfolio.json
 watchlist.json
+
+# Downloaded Fyers instrument lists (large, refreshed daily/monthly)
+sym_cache/
+
+# Transient background-run log (created by `nohup ... app.py > app_run.log`)
+app_run.log

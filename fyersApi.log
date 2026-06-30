@@ -61,3 +61,9 @@
 {"level":"ERROR","location":"[get_call:187] fyersModel","message":{"API":"/quotes","error":"Expecting value: line 1 column 1 (char 0)"},"timestamp":"2026-06-29 22:58:02,285+0530","service":"FyersAPI"}
 {"level":"ERROR","location":"[get_call:187] fyersModel","message":{"API":"/quotes","error":"Expecting value: line 1 column 1 (char 0)"},"timestamp":"2026-06-29 22:58:47,114+0530","service":"FyersAPI"}
 {"level":"ERROR","location":"[get_call:187] fyersModel","message":{"API":"/quotes","error":"Expecting value: line 1 column 1 (char 0)"},"timestamp":"2026-06-29 23:07:53,393+0530","service":"FyersAPI"}
+{"level":"ERROR","location":"[get_call:169] fyersModel","message":{"API":"/profile","Error":{"s":"error","code":-8,"message":"Your token has expired. Please generate a token"}},"timestamp":"2026-06-30 10:06:22,016+0530","service":"FyersAPI"}
+{"level":"ERROR","location":"[get_call:169] fyersModel","message":{"API":"/quotes","Error":{"message":"Please provide valid token","code":-15,"s":"error"}},"timestamp":"2026-06-30 10:06:22,936+0530","service":"FyersAPI"}
+{"level":"ERROR","location":"[get_call:169] fyersModel","message":{"API":"/quotes","Error":{"message":"Please provide valid token","code":-15,"s":"error"}},"timestamp":"2026-06-30 10:06:23,823+0530","service":"FyersAPI"}
+{"level":"ERROR","location":"[get_call:169] fyersModel","message":{"API":"/profile","Error":{"s":"error","code":-8,"message":"Your token has expired. Please generate a token"}},"timestamp":"2026-06-30 10:06:29,388+0530","service":"FyersAPI"}
+{"level":"ERROR","location":"[get_call:169] fyersModel","message":{"API":"/quotes","Error":{"message":"Please provide valid token","code":-15,"s":"error"}},"timestamp":"2026-06-30 10:06:30,270+0530","service":"FyersAPI"}
+{"level":"ERROR","location":"[get_call:169] fyersModel","message":{"API":"/quotes","Error":{"message":"Please provide valid token","code":-15,"s":"error"}},"timestamp":"2026-06-30 10:06:31,209+0530","service":"FyersAPI"}

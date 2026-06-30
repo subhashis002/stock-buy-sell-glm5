@@ -3,3 +3,9 @@
 {"level":"ERROR","location":"[<lambda>:1663] data_ws","message":"[WinError 10054] An existing connection was forcibly closed by the remote host","timestamp":"2026-06-29 23:07:51,920+0530","service":"FyersDataSocket"}
 {"level":"ERROR","location":"[<lambda>:1663] data_ws","message":"[WinError 10054] An existing connection was forcibly closed by the remote host","timestamp":"2026-06-29 23:21:11,636+0530","service":"FyersDataSocket"}
 {"level":"ERROR","location":"[<lambda>:1663] data_ws","message":"[WinError 10054] An existing connection was forcibly closed by the remote host","timestamp":"2026-06-29 23:46:59,990+0530","service":"FyersDataSocket"}
+{"level":"ERROR","location":"[<lambda>:1663] data_ws","message":"[WinError 10054] An existing connection was forcibly closed by the remote host","timestamp":"2026-06-30 00:42:04,473+0530","service":"FyersDataSocket"}
+{"level":"ERROR","location":"[access_token_to_hsmtoken:272] data_ws","message":{"type":"cn","code":-99,"message":"Token is expired","s":"error"},"timestamp":"2026-06-30 10:06:22,048+0530","service":"FyersDataSocket"}
+{"level":"ERROR","location":"[<lambda>:1663] data_ws","message":"[WinError 10054] An existing connection was forcibly closed by the remote host","timestamp":"2026-06-30 10:53:05,957+0530","service":"FyersDataSocket"}
+{"level":"ERROR","location":"[unsubscribe:1757] data_ws","message":{"code":-300,"message":"Please provide a valid symbol","s":"error"},"timestamp":"2026-06-30 11:47:05,312+0530","service":"FyersDataSocket"}
+{"level":"ERROR","location":"[unsubscribe:1757] data_ws","message":{"code":-300,"message":"Please provide a valid symbol","s":"error"},"timestamp":"2026-06-30 11:47:18,970+0530","service":"FyersDataSocket"}
+{"level":"ERROR","location":"[unsubscribe:1757] data_ws","message":{"code":-300,"message":"Please provide a valid symbol","s":"error"},"timestamp":"2026-06-30 11:47:21,702+0530","service":"FyersDataSocket"}

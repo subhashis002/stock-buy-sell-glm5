@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Stock Buy/Sell Simulator</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=3" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=4" />
 </head>
 <body>
   <!-- ===================== Top bar ===================== -->
@@ -44,8 +44,15 @@
     <aside class="pane left-pane">
       <h3 class="pane-title">Watchlist</h3>
       <div class="search-wrap">
-        <input id="search-input" type="text" placeholder="Search NSE stock…"
-               autocomplete="off" />
+        <div class="search-row">
+          <select id="segment-select" title="Search segment">
+            <option value="equity">Equity</option>
+            <option value="futures">Futures</option>
+            <option value="options">Options</option>
+          </select>
+          <input id="search-input" type="text" placeholder="Search NSE stock…"
+                 autocomplete="off" />
+        </div>
         <div id="search-results" class="search-results hidden"></div>
       </div>
       <ul id="watchlist" class="watchlist"></ul>
@@ -137,6 +144,6 @@
     </aside>
   </main>
 
-  <script src="{{ url_for('static', filename='js/app.js') }}?v=3"></script>
+  <script src="{{ url_for('static', filename='js/app.js') }}?v=4"></script>
 </body>
 </html>

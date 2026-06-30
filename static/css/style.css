@@ -89,10 +89,17 @@ body {
 
 /* ---------------- Left pane: search + watchlist ---------------- */
 .search-wrap { position: relative; margin-bottom: 10px; }
+.search-row { display: flex; gap: 6px; }
+#segment-select {
+  padding: 9px 8px; border-radius: 8px; background: var(--panel-2);
+  border: 1px solid var(--border); color: var(--text); font-size: 13px;
+  cursor: pointer; flex: 0 0 92px;
+}
+#segment-select:focus { outline: none; border-color: var(--accent); }
 #search-input {
-  width: 100%; padding: 9px 12px; border-radius: 8px;
+  flex: 1; padding: 9px 12px; border-radius: 8px;
   background: var(--panel-2); border: 1px solid var(--border);
-  color: var(--text); font-size: 14px;
+  color: var(--text); font-size: 14px; min-width: 0;
 }
 #search-input:focus { outline: none; border-color: var(--accent); }
 .search-results {
@@ -102,13 +109,18 @@ body {
 }
 .search-results .res-item {
   display: flex; justify-content: space-between; align-items: center;
-  padding: 8px 12px; cursor: pointer; font-size: 14px;
+  gap: 8px; padding: 8px 12px; cursor: pointer; font-size: 14px;
   border-bottom: 1px solid var(--border);
 }
 .search-results .res-item:last-child { border-bottom: none; }
 .search-results .res-item:hover { background: var(--accent-2); color: #fff; }
+.search-results .res-sym {
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  display: inline-flex; align-items: center; gap: 4px;
+}
+.search-results .res-hint { padding: 8px 12px; color: var(--muted); font-size: 13px; }
 .search-results .add-tag {
-  color: var(--green); font-weight: 700; font-size: 18px;
+  color: var(--green); font-weight: 700; font-size: 18px; flex: 0 0 auto;
 }
 
 .watchlist { list-style: none; }
@@ -120,8 +132,8 @@ body {
 }
 .watchlist li:hover { background: var(--panel-2); }
 .watchlist li.active { background: var(--panel-2); border-left: 3px solid var(--accent); }
-.watchlist .wl-sym { font-weight: 600; font-size: 13px; overflow: hidden;
-  text-overflow: ellipsis; white-space: nowrap; }
+.watchlist .wl-sym { font-weight: 600; font-size: 13px;
+  overflow-wrap: anywhere; word-break: break-word; }
 .watchlist .wl-price { color: var(--muted); font-size: 11px; text-align: right; }
 .watchlist .wl-chg { font-size: 10px; min-width: 48px; text-align: right; }
 .watchlist .wl-remove {
@@ -131,6 +143,10 @@ body {
 .watchlist .wl-remove:hover { color: var(--red); }
 .idx-badge { font-size: 9px; background: #3a2a14; color: #ffd27a;
   padding: 1px 5px; border-radius: 4px; margin-left: 4px; }
+.seg-badge { font-size: 9px; padding: 1px 5px; border-radius: 4px; margin-left: 4px;
+  font-weight: 700; }
+.seg-badge.fut { background: #1a2a3a; color: #7ab8ff; }
+.seg-badge.opt { background: #2a1a3a; color: #c79bff; }
 
 /* ---------------- Center: stock detail ---------------- */
 .stock-head {

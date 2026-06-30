@@ -34,6 +34,7 @@ from fyers_apiv3 import fyersModel
 
 from symbols import to_fyers_symbol, is_index, INDEX_SYMBOLS, INDEX_MAP
 from stream import stream
+from symindex import index as sym_index
 
 # --------------------------------------------------------------------------- #
 # Paths & constants
@@ -99,6 +100,12 @@ def load_nse_symbols() -> list:
 
 
 NSE_SYMBOLS = load_nse_symbols()
+
+# Seed the live symbol index with the offline equity list so /api/search and
+# validation work instantly at startup; a background refresh replaces it with
+# the full NSE_CM.csv list (~9.7k symbols) and loads F&O (NSE_FO.csv) daily.
+if not sym_index.equities:
+    sym_index.equities = sorted(set(NSE_SYMBOLS))
 
 
 def flatten_quote(item: dict) -> dict:
@@ -345,12 +352,28 @@ def status():
 # --------------------------------------------------------------------------- #
 @app.route("/api/search")
 def search():
+    """Search within a segment (equity / futures / options) for csv symbols
+    whose name contains `q` (case-insensitive). Equity results are short
+    symbols (TCS); F&O results are full Fyers symbols (NSE:BANKNIFTY26JUNFUT).
+    """
+    segment = (request.args.get("segment") or "equity").strip().lower()
+    if segment not in ("equity", "futures", "options"):
+        segment = "equity"
     q = request.args.get("q", "").upper().strip()
+    lst = sym_index.list_for(segment)
+    loading = not sym_index.loaded(segment)
     if not q:
-        # Return a handful of popular names for an empty query.
-        return jsonify({"results": NSE_SYMBOLS[:20]})
-    matches = [s for s in NSE_SYMBOLS if q in s.upper()]
-    return jsonify({"results": matches[:50]})
+        # Equity: show a few popular names for an empty query (as before).
+        # F&O: require a query (the lists are huge and unranked).
+        results = lst[:20] if segment == "equity" else []
+        return jsonify({"results": results, "segment": segment,
+                        "loading": loading, "count": len(results)})
+    matches = [s for s in lst if q in s.upper()]
+    # If this segment's data is past its TTL, kick a background refresh so a
+    # long-running app keeps F&O current without a restart.
+    sym_index.maybe_refresh_async()
+    return jsonify({"results": matches[:50], "segment": segment,
+                    "loading": loading, "count": len(matches)})
 
 
 @app.route("/api/quotes")
@@ -450,7 +473,7 @@ def watchlist():
 
     wl = load_watchlist()
     if request.method == "POST":
-        if symbol not in NSE_SYMBOLS:
+        if symbol not in sym_index.all_symbols():
             return jsonify({"ok": False,
                             "message": "Symbol not in NSE list"}), 400
         if symbol not in wl:
@@ -522,7 +545,7 @@ def trade():
         return jsonify({"ok": False, "message": "action must be buy/sell"}), 400
     if qty <= 0:
         return jsonify({"ok": False, "message": "qty must be positive"}), 400
-    if csv_sym not in NSE_SYMBOLS:
+    if csv_sym not in sym_index.all_symbols():
         return jsonify({"ok": False, "message": "invalid symbol"}), 400
     if is_index(csv_sym):
         return jsonify({"ok": False,
@@ -634,11 +657,19 @@ def add_funds():
 
 # --------------------------------------------------------------------------- #
 if __name__ == "__main__":
+    # Parse any existing instrument cache into memory instantly (no network),
+    # then kick a background refresh of the live symbol lists (CM monthly,
+    # FO daily) so a stale/absent cache is updated without blocking startup.
+    sym_index.load_from_cache()
+    sym_index.maybe_refresh_async()
     print("=" * 60)
     print(" Stock Buy/Sell Simulator")
     print(" Fyers app_id:", APP_ID or "(missing - check env.config)")
     print(" Redirect URL:", REDIRECT_URL)
-    print(" Loaded", len(NSE_SYMBOLS), "symbols from CSV")
+    print(f" Symbols: {len(sym_index.equities)} equity, "
+          f"{len(sym_index.futures)} futures, "
+          f"{len(sym_index.options)} options"
+          + ("" if sym_index.futures else " (F&O loading in background…)"))
     print(" Open http://127.0.0.1:5000 in your browser")
     print("=" * 60)
     app.run(host="127.0.0.1", port=5000, debug=True)

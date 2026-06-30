@@ -5,8 +5,92 @@
 > significant.
 
 ## Last updated
-2026-06-29 — **Order products (CNC/Intraday/MTF) with leverage + per-position
-close**, and **watchlist row fix**. See "Upgrade 2026-06-29" below.
+2026-06-30 — **Live symbol universe from Fyers + F&O in the watchlist with a
+segment dropdown.** See "Feature 2026-06-30" below. (Earlier today: WebSocket
+reconnect-on-token-refresh fix — see "Fix 2026-06-30".)
+
+## Feature 2026-06-30 (live NSE_CM/NSE_FO symbol lists + F&O watchlist)
+The searchable universe was the static offline `NSE_FO_stock.csv` (216
+hand-picked symbols, equities + a few indices). It now comes from Fyers'
+official instrument files, and **Futures & Options** contracts can be added to
+the watchlist.
+
+**New module `symindex.py`** (`SymbolIndex` singleton, `index`):
+- Downloads `https://public.fyers.in/sym_details/NSE_CM.csv` (Capital Market)
+  with a **30-day TTL** and `…/NSE_FO.csv` (Equity Derivatives) with a **1-day
+  TTL** into a gitignored `sym_cache/`. `requests` (already a dep). Temp
+  download file is PID-unique so the debug reloader's parent+child can't
+  clobber each other.
+- Both CSVs are header-less and multi-column. The Fyers symbol column is
+  located by **scanning for the `NSE:`-prefixed cell** (robust to column
+  shifts — its actual index is 9 in both files, not what a naive reader might
+  guess), and the F&O expiry is the unique 10-digit-epoch cell.
+- Parses into three lists: `equities` (short `SBIN`, from `*-EQ` rows +
+  the 5 hardcoded indices), `futures` (full `NSE:…FUT`), `options`
+  (full `NSE:…CE/PE`). **Expired F&O contracts (`expiry < now`) are dropped**
+  — the reason for the daily refresh, since Fyers rejects queries on expired
+  symbols.
+- Refresh runs in a **background daemon thread**; startup/search never block.
+  Stale cache is served while a refresh is in flight. `maybe_refresh_async()`
+  checks file mtimes first, so calling it on every search is cheap and only
+  spawns a thread when a TTL has actually elapsed (self-heals a long-running
+  app past the daily FO boundary without a restart).
+
+**`symbols.py`:** `to_fyers_symbol` / `fyers_to_csv` now pass a full `NSE:`
+symbol (F&O contract) through unchanged; equities/indices keep the
+short↔`NSE:…-EQ`/`-INDEX` conversion. `is_index` unchanged (short names only),
+so F&O symbols — including index FUTs — are tradable in the simulator.
+
+**`app.py`:** `NSE_SYMBOLS` (offline) is kept only as the instant startup seed
+for `sym_index.equities` (so equity search/validation work before the first CM
+download finishes). `/api/search` takes a `segment` param (`equity` | `futures`
+| `options`) and returns `{results, segment, loading, count}`. Watchlist POST
+and trade validation now use `sym_index.all_symbols()` (equities + futures +
+options). Startup kicks `sym_index.maybe_refresh_async()` and prints the
+equity count (F&O populates in the background a few seconds later).
+
+**Frontend** (`templates/index.html`, `static/js/app.js`, `static/css/style.css`):
+a `<select id="segment-select">` (Equity / Futures / Options) above the search
+input. Search sends `&segment=`; results show the raw symbol (equity short, F&O
+full `NSE:…`) with an `IDX`/`FUT`/`OPT` badge. The watchlist row shows the raw
+symbol (long F&O symbols wrap within the `1fr` column via `overflow-wrap:
+anywhere`). Cache-bust bumped `?v=3` → `?v=4`.
+
+**Known limitation:** F&O trading in the simulator uses a simple share `qty`
+(no lot-size modeling). A real F&O order is in lots; the simulator treats 1
+"share" = 1 contract-unit at LTP. Fine for a simulator; flagged here if lot
+sizes are ever wanted.
+
+`NSE_FO_stock.csv` stays in-repo as the startup seed/fallback but is no longer
+the primary source once `sym_cache/NSE_CM.csv` is downloaded.
+
+## Fix 2026-06-30 (live-stream socket dies after token expiry)
+**Symptom:** `/api/stream` returned only the `hello` event, no ticks, even
+after re-logging in. `fyersDataSocket.log` ended with `Token is expired` /
+`WinError 10054` and then went silent.
+
+**Root cause:** `FyersDataSocket` is created with `reconnect=True`. When the
+access token expires, the SDK auto-reconnects up to 50 times using the SAME
+stale token (all fail with code -99 "Token is expired"), then gives up — and
+the user `on_close` callback is **never** invoked in that path (it only fires
+when `restart_flag` is False). So `StreamManager.started` stayed True forever.
+On re-login, `stream.start(new_token)` saw `started=True` and took the
+`_apply_subscriptions()` branch on the dead socket; the new token was stored in
+`self.token` but never passed to a new `FyersDataSocket`.
+
+**Fix (`stream.py`):** `StreamManager.start()` now detects a token change (or no
+live socket) and, in a daemon thread, calls `close_connection()` on the old
+socket (sets `restart_flag=False`, joins threads), re-instantiates
+`FyersDataSocket` with the new token (re-runs `__init__` on the singleton, so
+`__access_token` is refreshed) and `connect()`s. A `self.connecting` guard
+prevents double-reconnect. Same-token + live-socket calls still just refresh
+subscriptions. Running teardown/connect in a daemon thread means the blocking
+SDK calls never stall a Flask request handler. Verified live: ticks for TCS,
+GODREJCP, ADANIENSOL, FINNIFTY flowing with changing LTPs after the fix.
+
+**Recovery note:** a plain `app.py` restart also clears a dead socket (fresh
+process → `started=False` → `start(token)` connects with the current valid
+token). The patch makes re-login-without-restart work too.
 
 ## Upgrade 2026-06-29 (products + leverage + close + watchlist fix)
 **Watchlist row height bug:** `li` had a 3-column grid but the JS rendered
